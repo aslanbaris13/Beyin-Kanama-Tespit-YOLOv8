@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Brain Hemorrhage Detection — Hata Analizi</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a1f2e, #2d3561);
+      padding: 40px 24px;
+      text-align: center;
+      border-bottom: 1px solid #2d3748;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: #94a3b8;
+      font-size: 0.95rem;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      padding: 24px;
+      background: #161b2e;
+      border-bottom: 1px solid #2d3748;
+      flex-wrap: wrap;
+    }
+
+    .stat-card {
+      text-align: center;
+      padding: 12px 24px;
+      background: #1e2540;
+      border-radius: 10px;
+      border: 1px solid #2d3748;
+      min-width: 140px;
+    }
+
+    .stat-card .val {
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .stat-card .lbl {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    .green { color: #34d399; }
+    .red   { color: #f87171; }
+    .purple{ color: #c084fc; }
+    .blue  { color: #60a5fa; }
+
+    .section {
+      max-width: 1400px;
+      margin: 40px auto;
+      padding: 0 24px;
+    }
+
+    .section-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-fp { background: #7f1d1d; color: #fca5a5; }
+    .badge-fn { background: #4a1d96; color: #d8b4fe; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: #1a1f2e;
+      border-radius: 14px;
+      border: 1px solid #2d3748;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+    }
+
+    .card img {
+      width: 100%;
+      height: 280px;
+      object-fit: contain;
+      background: #000;
+      cursor: zoom-in;
+    }
+
+    .card-body {
+      padding: 16px;
+    }
+
+    .card-num {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    .card-num.fp { color: #f87171; }
+    .card-num.fn { color: #c084fc; }
+
+    .card-body p {
+      font-size: 0.875rem;
+      line-height: 1.65;
+      color: #cbd5e1;
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .dot-green  { background: #22c55e; }
+    .dot-red    { background: #ef4444; }
+    .dot-purple { background: #a855f7; }
+    .dot-orange { background: #f97316; }
+
+    .summary-box {
+      background: #1a1f2e;
+      border: 1px solid #2d3748;
+      border-radius: 14px;
+      padding: 24px;
+      margin-top: 40px;
+    }
+
+    .summary-box h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #f1f5f9;
+    }
+
+    .summary-box ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .summary-box li {
+      font-size: 0.875rem;
+      color: #cbd5e1;
+      padding-left: 20px;
+      position: relative;
+      line-height: 1.6;
+    }
+
+    .summary-box li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: #60a5fa;
+    }
+
+    /* Lightbox */
+    #lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.92);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      cursor: zoom-out;
+    }
+
+    #lightbox.active { display: flex; }
+
+    #lightbox img {
+      max-width: 90vw;
+      max-height: 90vh;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+
+    footer {
+      text-align: center;
+      padding: 32px;
+      color: #475569;
+      font-size: 0.8rem;
+      border-top: 1px solid #1e2540;
+      margin-top: 60px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Brain Hemorrhage Detection</h1>
+  <p>BM 480 Derin Öğrenme — 3. Proje &nbsp;|&nbsp; YOLOv8n Baseline Model Hata Analizi</p>
+</header>
+
+<div class="stats">
+  <div class="stat-card">
+    <div class="val blue">0.615</div>
+    <div class="lbl">mAP@0.5</div>
+  </div>
+  <div class="stat-card">
+    <div class="val green">0.782</div>
+    <div class="lbl">Precision</div>
+  </div>
+  <div class="stat-card">
+    <div class="val purple">0.551</div>
+    <div class="lbl">Recall</div>
+  </div>
+  <div class="stat-card">
+    <div class="val red">6</div>
+    <div class="lbl">False Positive</div>
+  </div>
+  <div class="stat-card">
+    <div class="val purple">6</div>
+    <div class="lbl">False Negative</div>
+  </div>
+  <div class="stat-card">
+    <div class="val blue">355</div>
+    <div class="lbl">Toplam Görüntü</div>
+  </div>
+</div>
+
+<!-- FP Section -->
+<div class="section">
+  <div class="section-title">
+    <span class="badge badge-fp">FP</span>
+    False Positive — Model "kanama var" dedi, etiket yok veya kutu eşleşmedi
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="dot dot-green"></div> Gerçek Etiket (GT)</div>
+    <div class="legend-item"><div class="dot dot-red"></div> False Positive Tahmini</div>
+  </div>
+
+  <div class="grid">
+
+    <div class="card">
+      <img src="error_analysis/false_positives/fp_1_110_20_jpg.rf.j3kbgrBPgghUe89TMSa8.jpg" alt="FP-1" onclick="openLightbox(this)"/>
+      <div class="card-body">
+        <div class="card-num fp">FP — 1</div>
+        <p>Model beyin dokusundaki parlak hiperdens bölgeyi IVH olarak tespit etmiştir; ancak bu görüntüde ground truth etiketi bulunmamaktadır. Görsel incelemede söz konusu bölgenin gerçek bir kanama olabileceği düşünülmekte olup bu vakanın veri setindeki <strong>eksik etiket</strong> sorunundan kaynaklandığı değerlendirilmektedir.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="error_analysis/false_positives/fp_2_110_21_jpg.rf.ESzaQsdkzeP1VdpovrAI.jpg" alt="FP-2" onclick="openLightbox(this)"/>
+      <div class="card-body">
+        <div class="card-num fp">FP — 2</div>
+        <p>FP-1 ile aynı hastaya ait ardışık bir CT kesitinde model yine IVH tespiti yapmıştır. Her iki vakanın aynı lezyonun farklı kesitlerini yansıttığı ve <strong>eksik etiket kaynaklı sahte FP</strong> olduğu değerlendirilmektedir.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="error_analysis/false_positives/fp_3_114_15_jpg.rf.IsZOvy1d6xrCrtkMAniD.jpg" alt="FP-3" onclick="openLightbox(this)"/>
+      <div class="card-body">
+        <div class="card-num fp">FP — 3</div>
+        <p>Model beynin üst kısmında kafatası-doku sınırını SAH olarak işaretlemiştir; oysa gerçek kanamaların tamamı görüntünün merkezi bölgesinde etiketlenmiştir. Model doğru sınıfı tahmin etmeye çalışmış ancak <strong>lokalizasyon tamamen hatalıdır</strong> — SAH yayılım paterninin yeterince öğrenilmediğini göstermektedir.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="error_analysis/false_positives/fp_4_114_20_jpg.rf.Jw5fGNTuj8bQqNwp6dAN.jpg" alt="FP-4" onclick="openLightbox(this)"/>
+      <div class="card-body">
+        <div class="card-num fp">FP — 4</div>
+        <p>Model iki tahmin üretmiştir: birinci tahmin (FP:IPH) gerçek lezyonun uç kısmını kapsıyor ancak <strong>IoU eşiğini geçemediğinden FP</strong> sayılmıştır — bu bir lokalizasyon hatasıdır. İkinci tahmin (FP:SAH) ise kafatası kenarındaki yapıyı yanlış sınıflandırmıştır.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="error_analysis/false_positives/fp_5_11_18_jpg.rf.hCZdkpsYknPdT7BREC2K.jpg" alt="FP-5" onclick="openLightbox(this)"/>
+      <div class="card-body">
+        <div class="card-num fp">FP — 5</div>
+        <p>Etiket bulunmayan bu görüntüde model beynin her iki yanındaki <strong>kafatası kemiğini SDH</strong> olarak yorumlamış ve iki büyük hatalı kutu üretmiştir. Model kemik-beyin sınırını subdural kanama ile karıştırmış, sağlıklı bir bireyi hasta olarak göstermiştir.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="error_analysis/false_positives/fp_6_120_8_jpg.rf.5GVTA4TaqK3hSewRBdWq.jpg" alt="FP-6" onclick="openLightbox(this)"/>
+      <div class="card-body">
+        <div class="card-num fp">FP — 6</div>
+        <p>Görüntüde gerçek bir EDH lezyonu mevcuttur ancak model aynı bölgeyi <strong>yanlış sınıfla (IPH)</strong> ve yetersiz örtüşmeyle tespit etmiştir. Model lezyonun varlığını hissetmiş fakat sınıf ayrımı ve lokalizasyon başarısız olmuştur.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FN Section -->
+<div class="section">
+  <div class="section-title">
+    <span class="badge badge-fn">FN</span>
+    False Negative — Etiket var, model kaçırdı veya kutu eşleşmedi
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="dot dot-purple"></div> False Negative (Kaçırılan GT)</div>
+    <div class="legend-item"><div class="dot dot-orange"></div> Modelin Diğer Tahminleri</div>
+  </div>
+
+  <div class="grid">
+
+    <div class="card">
+      <img src="error_analysis/false_negatives/fn_1_114_15_jpg.rf.IsZOvy1d6xrCrtkMAniD.jpg" alt="FN-1" onclick="openLightbox(this)"/>
+      <div class="card-body">
+        <div class="card-num fn">FN — 1</div>
+        <p>Görüntüde büyük bir IPH etiketi mevcuttur; model bu bölgedeki lezyonları IVH ve SAH olarak <strong>parça parça tespit etmiştir</strong>. GT kutusunun geniş kapsamı nedeniyle IoU eşiği aşılamamış ve FN olarak değerlendirilmiştir. Etiket kalitesinin model başarımını doğrudan etkilediğini gösteren açık bir örnektir.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="error_analysis/false_negatives/fn_2_210_2162_jpg.rf.0OcMJvpC6PLGsEPcL5BO.jpg" alt="FN-2" onclick="openLightbox(this)"/>
+      <div class="card-body">
+        <div class="card-num fn">FN — 2</div>
+        <p>Sol taraftaki küçük IPH lezyonu model tarafından kaçırılmış; model sağ tarafta etiketlenmemiş benzer görünümlü bir yapıyı tespit etmiştir. Bu vaka hem <strong>model hatasını</strong> (sol lezyonu kaçırma) hem de <strong>veri seti hatasını</strong> (sağ lezyonun etiketlenmemesi) aynı anda barındırmaktadır.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="error_analysis/false_negatives/fn_3_210_2964_jpg.rf.nM0teo2U3Kso8qYIKfKg.jpg" alt="FN-3" onclick="openLightbox(this)"/>
+      <div class="card-body">
+        <div class="card-num fn">FN — 3</div>
+        <p>Sol alt köşede kafatası kenarına yapışık küçük bir EDH lezyonu etiketlenmiştir; model bu görüntüde <strong>hiçbir tahmin üretmemiştir</strong>. Lezyonun küçük boyutu ve periferik konumu modelin tespiti tamamen atlamasına neden olmuştur.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="error_analysis/false_negatives/fn_4_210_3087_jpg.rf.C1SFBt8hKees2LmmBX2W.jpg" alt="FN-4" onclick="openLightbox(this)"/>
+      <div class="card-body">
+        <div class="card-num fn">FN — 4</div>
+        <p>Orta hatta uzanan dar ve uzun bir SAH etiketi mevcuttur; model bu lezyonu kaçırmış, yakın bölgede farklı sınıfla (IPH) tahmin yapmıştır. <strong>SAH'ın ince ve yayılımcı yapısı</strong> modelin dikdörtgen kutu tahminiyle örtüşmemektedir.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="error_analysis/false_negatives/fn_5_210_3482_jpg.rf.NkPXwd7QroDJnGyWHd6E.jpg" alt="FN-5" onclick="openLightbox(this)"/>
+      <div class="card-body">
+        <div class="card-num fn">FN — 5</div>
+        <p>Model EDH lezyonunu doğru sınıfla ve doğru konumda tespit etmiştir; ancak tahmin kutusunun GT'den biraz uzun olması nedeniyle <strong>IoU = 0.447</strong> çıkmış ve 0.5 eşiğinin hemen altında kalarak FN sayılmıştır. Aslında başarılı bir tespittir.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="error_analysis/false_negatives/fn_6_210_2688_jpg.rf.aaK1DtKraJrgfJO8CdkN.jpg" alt="FN-6" onclick="openLightbox(this)"/>
+      <div class="card-body">
+        <div class="card-num fn">FN — 6</div>
+        <p>Model EDH sınıfını doğru tahmin etmiş ancak gerçek lezyonun bulunduğu sol üst bölge yerine sol altta çok küçük bir kutu üretmiştir. <strong>Lokalizasyon tamamen hatalıdır</strong>; model doğru sınıfı öğrenmiş fakat konumu belirleyememiştir.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Genel Bulgular -->
+  <div class="summary-box">
+    <h3>Genel Bulgular</h3>
+    <ul>
+      <li>FP vakalarının büyük çoğunluğu <strong>eksik etiket</strong> kaynaklıdır — görüntüde kanama olmasına rağmen etiket bulunmamaktadır. Bu durum modelin precision değerini yapay olarak düşürmektedir.</li>
+      <li>FN vakalarında model çoğunlukla lezyonun <strong>varlığını hissetmiş</strong> ancak lokalizasyon veya sınıf tayininde başarısız olmuştur.</li>
+      <li><strong>Küçük ve periferik lezyonlar</strong> (EDH, SAH) modelin en çok zorlandığı vaka türleridir.</li>
+      <li><strong>IoU eşiği</strong> bazı vakalarda modeli haksız yere cezalandırmaktadır (FN-5: IoU=0.447).</li>
+      <li>Veri seti etiket kalitesi, model başarımının önündeki en büyük engeldir.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox" onclick="closeLightbox()">
+  <img id="lightbox-img" src="" alt=""/>
+</div>
+
+<footer>
+  BM 480 Derin Öğrenme — 3. Proje &nbsp;|&nbsp; YOLOv8n &nbsp;|&nbsp; Brain Hemorrhage Detection
+</footer>
+
+<script>
+  function openLightbox(img) {
+    document.getElementById('lightbox-img').src = img.src;
+    document.getElementById('lightbox').classList.add('active');
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('active');
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeLightbox();
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,13 @@
+train: /Users/barisaslan/Desktop/Object_Detection/brain hemorrhage detection/train/images
+val: /Users/barisaslan/Desktop/Object_Detection/brain hemorrhage detection/valid/images
+test: /Users/barisaslan/Desktop/Object_Detection/brain hemorrhage detection/test/images
+
+nc: 5
+names: ['EDH', 'IPH', 'IVH', 'SAH', 'SDH']
+
+roboflow:
+  workspace: bars-workspace-iel8o
+  project: bars-workspace-iel8o
+  version: dataset
+  license: Private
+  url: https://app.roboflow.com/bars-workspace-iel8o/bars-workspace-iel8o/dataset
