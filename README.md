@@ -1,5 +1,4 @@
-# BM 480 Derin Öğrenme — 3. Proje
-## Brain Hemorrhage Detection with YOLOv8
+# Brain Hemorrhage Detection with YOLOv8
 
 ---
 
@@ -57,9 +56,11 @@ Object_Detection/
 ## Kurulum
 
 ```bash
-cd /Users/barisaslan/Desktop/Object_Detection
+git clone https://github.com/aslanbaris13/Beyin-Kanama-Tespit-YOLOv8.git
+cd Beyin-Kanama-Tespit-YOLOv8
 python3 -m venv venv
-venv/bin/pip install -r requirements.txt
+source venv/bin/activate
+pip install -r requirements.txt
 ```
 
 ---
@@ -211,16 +212,6 @@ venv/bin/python error_analysis.py
 | Ablasyon B IoU=0.50 | 0.5687 | 0.2833 | 0.8027 | 0.4913 | 0.6095 |
 | Ablasyon B IoU=0.70 | 0.5660 | 0.2887 | 0.8056 | 0.4902 | 0.6092 |
 | Ablasyon C conf=0.05 | 0.5625 | 0.2810 | 0.7741 | 0.5099 | 0.6148 |
-
----
-
-## Sıradaki Adımlar
-
-- [ ] Hata analizi tamamlanması (6 FP + 6 FN yorumları)
-- [ ] Akış şeması oluşturulması
-- [ ] 5 adet IEEE 2025 makalesi literatür özet tablosu
-- [ ] IEEE formatında rapor yazımı
-- [ ] requirements.txt finalize
 
 ---
 
